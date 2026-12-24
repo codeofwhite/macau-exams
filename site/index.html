@@ -2,6 +2,7 @@
 <html lang="zh-Hant-MO">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="alternate" type="application/rss+xml" href="tech.xml" title="AI 與資訊科技職位">
 <title>澳門公職開考提醒</title>
 <link rel="alternate" type="application/rss+xml" href="feed.xml" title="澳門公職開考">
 <link rel="stylesheet" href="style.css">
@@ -20,11 +21,12 @@
 <div id="stamp" role="status">正在讀取公報…</div>
 </section>
 <div class="tools"><label><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8" cy="8" r="6"/><path d="M13 13L18 18"/></svg><input type="search" placeholder="搜尋職位、部門或關鍵字" aria-label="搜尋公告"></label>
-<select aria-label="報名狀態"><option>全部狀態</option><option>報名中</option><option>即將開始</option><option>日期待核</option><option>已截止</option></select></div>
-<div id="tabs"><button aria-pressed="true">全部</button><button>保安部隊及警務</button><button>教育</button><button>其他</button><button>☆ 已收藏</button></div>
-<div class="heading"><h2>開考公告 <span id="count" aria-live="polite"></span></h2><select id="sort" aria-label="排序"><option>最新公佈</option><option>入職月薪由高至低</option><option>名額由多至少</option></select></div>
+<select aria-label="報名狀態"><option>全部狀態</option><option>報名中</option><option>即將開始</option><option>日期待核</option><option>已截止</option><option>往期參考</option></select></div>
+<div id="tabs"><button aria-pressed="true">AI 與資訊科技</button><button>全部</button><button>保安部隊及警務</button><button>教育</button><button>其他</button><button>☆ 已收藏</button></div>
+<div id="focus"><select id="topic" aria-label="科技方向"><option value="">所有科技方向</option></select><select id="employer" aria-label="招聘來源"><option>全部來源</option><option>只看政府開考</option><option>只看澳大招聘</option></select><a href="tech.xml">科技 RSS ↗</a></div>
+<div class="heading"><h2><span id="heading">科技職位</span> <span id="count" aria-live="polite"></span></h2><select id="sort" aria-label="排序"><option>最新公佈</option><option>入職月薪由高至低</option><option>名額由多至少</option></select></div>
 <div id="list"></div>
-<footer>非官方整理 · 每日檢查一次，日期按澳門時間顯示。截止當日請核對具體時間。報名資格、期限及修訂以<a href="https://www.bo.dsaj.gov.mo/cn/news/list/b/?d=11">特區公報 ↗</a>為準。收藏只存於此瀏覽器。</footer>
+<footer>非官方整理 · 每日檢查特區公報及澳大人力資源處公告。科技方向按關鍵字篩選，報考資格須查閱原文。澳大職位為獨立招聘。，日期按澳門時間顯示。截止當日請核對具體時間。報名資格、期限及修訂以各機構公告為準。<a href="https://www.bo.dsaj.gov.mo/cn/news/list/b/?d=11">特區公報 ↗</a>。收藏只存於此瀏覽器。</footer>
 </main>
 <script src="profiles.js"></script>
 <script src="app.js"></script>

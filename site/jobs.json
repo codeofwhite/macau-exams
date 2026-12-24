@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T19:35+08:00",
+  "updated": "2026-12-24T19:42+08:00",
   "jobs": {
     "100628": {
       "org": "公共建設局",
@@ -16,7 +16,8 @@
       "exams": [
         "知識考試",
         "甄選面試"
-      ]
+      ],
+      "topics": []
     },
     "100621": {
       "org": "教育及青年發展局",
@@ -31,7 +32,8 @@
         "知識考試",
         "甄選面試",
         "履歷分析"
-      ]
+      ],
+      "topics": []
     },
     "100620": {
       "org": "教育及青年發展局",
@@ -46,7 +48,8 @@
         "知識考試",
         "甄選面試",
         "履歷分析"
-      ]
+      ],
+      "topics": []
     },
     "100579": {
       "org": "教育及青年發展局",
@@ -62,6 +65,9 @@
         "試教",
         "甄選面試",
         "履歷分析"
+      ],
+      "topics": [
+        "資訊科技"
       ]
     },
     "100578": {
@@ -78,7 +84,8 @@
         "試教",
         "甄選面試",
         "履歷分析"
-      ]
+      ],
+      "topics": []
     },
     "100577": {
       "org": "教育及青年發展局",
@@ -94,7 +101,8 @@
         "試教",
         "甄選面試",
         "履歷分析"
-      ]
+      ],
+      "topics": []
     },
     "100576": {
       "org": "教育及青年發展局",
@@ -110,6 +118,9 @@
         "試教",
         "甄選面試",
         "履歷分析"
+      ],
+      "topics": [
+        "資訊科技"
       ]
     },
     "100575": {
@@ -126,7 +137,8 @@
         "試教",
         "甄選面試",
         "履歷分析"
-      ]
+      ],
+      "topics": []
     },
     "100501": {
       "org": "澳門保安部隊事務局",
@@ -145,7 +157,8 @@
         "體能測試",
         "常識測試",
         "心理技術測試"
-      ]
+      ],
+      "topics": []
     },
     "100458": {
       "org": "司法警察局",
@@ -165,7 +178,8 @@
         "知識考試",
         "心理評估",
         "甄選面試"
-      ]
+      ],
+      "topics": []
     },
     "100066": {
       "org": "懲教管理局",
@@ -187,7 +201,8 @@
         "心理評估",
         "甄選面試",
         "履歷分析"
-      ]
+      ],
+      "topics": []
     },
     "100050": {
       "org": "行政公職局",
@@ -203,7 +218,120 @@
       "seats": null,
       "exams": [
         "知識考試"
-      ]
+      ],
+      "topics": []
+    },
+    "98649": {
+      "org": "司法警察局",
+      "desc": "通告一則，關於為填補二等法證高級技術員(電子證據範疇)六缺，以考核方式進行對外開考。",
+      "day": "2026-05-06",
+      "url": "https://www.bo.dsaj.gov.mo/cn/bo/b/link/98649",
+      "topics": [
+        "資訊安全",
+        "計算機與軟件"
+      ],
+      "dates": null,
+      "points": 460,
+      "training": 440,
+      "seats": 6,
+      "exams": [
+        "知識考試",
+        "心理評估",
+        "甄選面試"
+      ],
+      "historic": true
+    },
+    "um-FSC/BIO/AI/FAAP/09/2026": {
+      "org": "澳門大學",
+      "desc": "Full/Associate/Assistant Professor in AI for Biomolecular Design",
+      "day": "2026-09-29",
+      "url": "https://career.admo.um.edu.mo/fsc_bio_ai_faap_09_2026/",
+      "notice": "https://e-bulletin.um.edu.mo/notice/552397/",
+      "ref": "FSC/BIO/AI/FAAP/09/2026",
+      "topics": [
+        "人工智能 AI"
+      ],
+      "dates": null,
+      "expired": true
+    },
+    "um-IOTSC/ISNC/AAP/04/2026": {
+      "org": "澳門大學",
+      "desc": "Associate/Assistant Professor in Intelligent Sensing and Network Communication",
+      "day": "2026-09-29",
+      "url": "https://career.admo.um.edu.mo/iotsc_isnc_aap_04_2026/",
+      "notice": "https://e-bulletin.um.edu.mo/notice/552397/",
+      "ref": "IOTSC/ISNC/AAP/04/2026",
+      "topics": [
+        "智慧城市",
+        "資訊科技"
+      ],
+      "dates": null,
+      "expired": true
+    },
+    "um-ISCT/RP/09/2026": {
+      "org": "澳門大學",
+      "desc": "Research Positions for the Institute of Smart City Technologies/State Key Laboratory of Internet of Things for Smart City",
+      "day": "2026-11-23",
+      "url": "https://career.admo.um.edu.mo/isct_rp_09_2026/",
+      "notice": "https://e-bulletin.um.edu.mo/notice/562820/",
+      "ref": "ISCT/RP/09/2026",
+      "topics": [
+        "智慧城市"
+      ],
+      "dates": null,
+      "expired": true
+    },
+    "um-FIC/AIX/FAAP/10/2026": {
+      "org": "澳門大學",
+      "desc": "Full/Associate/Assistant Professor in Artificial Intelligence",
+      "day": "2026-10-26",
+      "url": "https://career.admo.um.edu.mo/fic_aix_faap_10_2026/",
+      "notice": "https://e-bulletin.um.edu.mo/notice/556691/",
+      "ref": "FIC/AIX/FAAP/10/2026",
+      "topics": [
+        "人工智能 AI"
+      ],
+      "dates": null,
+      "expired": true
+    },
+    "um-IAIBS/FAAP/DS/11/2026": {
+      "org": "澳門大學",
+      "desc": "Full/Associate/Assistant Professor in Data Science",
+      "day": "2026-11-30",
+      "url": "https://career.admo.um.edu.mo/iaibs_faap_ds_11_2026/",
+      "notice": "https://e-bulletin.um.edu.mo/notice/564020/",
+      "ref": "IAIBS/FAAP/DS/11/2026",
+      "topics": [
+        "數據科學"
+      ],
+      "dates": null,
+      "expired": true
+    },
+    "um-FIC/FTB/FAAP/12/2026": {
+      "org": "澳門大學",
+      "desc": "Full/Associate/Assistant Professor in Financial Technology",
+      "day": "2026-12-23",
+      "url": "https://career.admo.um.edu.mo/fic_ftb_faap_12_2026/",
+      "notice": "https://e-bulletin.um.edu.mo/notice/566966/",
+      "ref": "FIC/FTB/FAAP/12/2026",
+      "topics": [
+        "金融科技"
+      ],
+      "dates": null,
+      "expired": false
+    },
+    "um-FIC/FTB/AAP/12/2026": {
+      "org": "澳門大學",
+      "desc": "Associate/Assistant Professor in Business Intelligence",
+      "day": "2026-12-23",
+      "url": "https://career.admo.um.edu.mo/fic_ftb_aap_12_2026/",
+      "notice": "https://e-bulletin.um.edu.mo/notice/566966/",
+      "ref": "FIC/FTB/AAP/12/2026",
+      "topics": [
+        "數據科學"
+      ],
+      "dates": null,
+      "expired": false
     }
   }
 }

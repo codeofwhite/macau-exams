@@ -29,6 +29,15 @@ function reference(label,url){
   a.rel='noopener'
   return a
 }
+function universityPanel(j){
+  const panel=node('details','')
+  const summary=node('summary','')
+  summary.append(node('b','公立大學獨立招聘'),node('strong','職位編號與申請'))
+  const box=node('div','','report')
+  box.append(node('h4',j.ref),node('p','學歷、薪酬及申請期限請查閱職位說明。校內公告展示期與申請期可能不同。'),reference('澳大招聘頁',j.url))
+  panel.append(summary,box)
+  return panel
+}
 function analysisPanel(id,j,profile){
   const panel=node('details','')
   const summary=node('summary','')
@@ -51,6 +60,10 @@ function analysisPanel(id,j,profile){
     box.append(basis)
   }
   if(profile) field('報考門檻',profile.entry)
+  if(id==='98649'){
+    field('報考門檻','成年澳門永久性居民。接受計算機科學、軟件工程、電腦法證、資訊保安、網絡安全等相關學士或公告所列同等學歷。')
+    field('淘汰制','知識考試 50%、心理評估 10%、甄選面試 40%，通過後尚須實習。')
+  }
   field('考核與難點',profile?.exam || j.exams.join('、') || '考核方式請核對公報。')
   if(profile){
     box.append(node('h4','歷屆與相關開考'))
@@ -78,25 +91,38 @@ function render(){
   const today = new Date(Date.now()+28800000).toISOString().slice(0,10)
   const list = $('#list')
   list.replaceChildren()
-  const query = $('input').value.trim().toLowerCase()
+  const query = $('input').value.trim().toLowerCase().replaceAll('计算机','計算機').replaceAll('软件','軟件').replaceAll('数据','數據').replaceAll('资讯','資訊').replaceAll('网络','網絡').replaceAll('机器人','機器人')
+  $('#focus').hidden=tab!==0
+  $('#heading').textContent=tab===0?'科技職位':'招聘公告'
   const key = ['day','points','seats'][$('#sort').selectedIndex]
-  const ordered=key==='day'?jobs:[...jobs].sort((a,b)=>(b[1][key]??-1)-(a[1][key]??-1))
+  const ordered=key==='day'? [...jobs].sort((a,b)=>Number(!!(a[1].expired||a[1].historic))-Number(!!(b[1].expired||b[1].historic))):[...jobs].sort((a,b)=>(b[1][key]??-1)-(a[1][key]??-1))
   for(const [id,j] of ordered){
-    const category = /保安|警察|海關|懲教|消防/.test(j.org)?1:j.org.includes('教育')?2:3
-    const [label,cls,when] = status(j.dates,today)
+    const category = /保安|警察|海關|懲教|消防/.test(j.org)?2:j.org.includes('教育')?3:4
+    const [label,cls,when] = j.expired||j.historic ? ['往期參考','',j.notice?'公告已過期':'歷史開考'] : status(j.dates,today)
     const name = title(id,j.desc)
-    if(tab===4 ? !saved.has(id) : tab && category!==tab) continue
+    if(tab===0 && (!j.topics.length || ($('#topic').value && !j.topics.includes($('#topic').value)))) continue
+    if(tab===0 && $('#employer').selectedIndex && $('#employer').selectedIndex!==(j.notice?2:1)) continue
+    if(tab===5 ? !saved.has(id) : tab>1 && category!==tab) continue
     if($('select').selectedIndex && $('select').value!==label) continue
-    if(!(j.org+j.desc+name).toLowerCase().includes(query)) continue
+    const text=[j.org,j.desc,name,j.ref,...j.topics].join(' ').toLowerCase()
+    if(query==='ai' ? !j.topics.includes('人工智能 AI') : !text.includes(query)) continue
     const row=node('article',''), info=node('div','','info')
     const meta=node('div',j.org+'　·　'+j.day.replaceAll('-','/')+' 公佈','meta')
+    if(tab===0 && !j.notice) meta.append(node('span','政府開考','tag'))
     if(j.desc.includes('內部')) meta.append(node('span','內部','tag'))
     if(today>=j.day && Date.parse(today)-Date.parse(j.day)<7*86400000) meta.append(node('span','近 7 日','tag'))
     info.append(meta,node('h3',name))
+    if(j.topics.length){
+      const tags=node('div','','topics')
+      for(const topic of j.topics) tags.append(node('span',topic))
+      if(j.desc.includes('教師')) tags.append(node('em','須核對師範培訓及教學語言'))
+      if(j.notice) tags.append(node('em',/professor/i.test(name)?'高校教研職':'研究職位'))
+      info.append(tags)
+    }
     const state=node('div','','status')
     state.append(node('span',label,cls),node('div',when))
-    const source=node('a','公報原文 ↗')
-    source.href=j.url
+    const source=node('a',j.notice?'澳大公告 ↗':'公報原文 ↗')
+    source.href=j.notice||j.url
     source.target='_blank'
     source.rel='noopener'
     const star=node('button',saved.has(id)?'★':'☆',saved.has(id)?'saved':'')
@@ -107,7 +133,8 @@ function render(){
       localStorage.setItem('saved',JSON.stringify([...saved]))
       render()
     }
-    row.append(info,state,source,star,analysisPanel(id,j,profiles[id]))
+    const panel=j.notice?universityPanel(j):analysisPanel(id,j,profiles[id])
+    row.append(info,state,source,star,panel)
     list.append(row)
   }
   $('#count').textContent='（'+list.childElementCount+'）'
@@ -117,7 +144,11 @@ async function refresh(){
   const r=await fetch('jobs.json',{cache:'no-store'})
   if(!r.ok) throw Error(r.status)
   const data=await r.json()
-  jobs=Object.entries(data.jobs).sort(([a,x],[b,y])=>y.day.localeCompare(x.day)||b-a)
+  jobs=Object.entries(data.jobs).sort(([a,x],[b,y])=>y.day.localeCompare(x.day)||b.localeCompare(a,undefined,{numeric:true}))
+  const topic=$('#topic'), selected=topic.value
+  topic.replaceChildren(new Option('所有科技方向',''))
+  for(const label of new Set(jobs.flatMap(([,j])=>j.topics))) topic.add(new Option(label,label))
+  if([...topic.options].some(opt=>opt.value===selected)) topic.value=selected
   const stale=Date.now()-Date.parse(data.updated)>36*3600000
   $('#stamp').style.color=stale?'#993800':''
   $('#stamp').textContent=(stale?'更新延遲 · ':'更新於 ')+data.updated.slice(0,16).replace('T',' ').replaceAll('-','/')+' 澳門時間'
@@ -135,6 +166,6 @@ tabs.forEach((button,i)=>button.onclick=()=>{
   tabs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
   render()
 })
-$('#sort').onchange=$('input').oninput=$('select').onchange=()=>{if(jobs) render()}
+$('#employer').onchange=$('#topic').onchange=$('#sort').onchange=$('input').oninput=$('select').onchange=()=>{if(jobs) render()}
 load()
 setInterval(load, 15*60*1000)
