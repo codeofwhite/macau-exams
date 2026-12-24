@@ -18,12 +18,70 @@ function title(id,desc) {
   if(id==='100501') return '第36屆保安學員培訓課程 · 警務195名、消防75名'
   return desc.replace(/^通告一則，關於(為填補)?/,'').replace(/的統一管理制度的普通的專業或職務能力評估對外開考。|，以考核方式(進行對外)?開考.*|。$/,'').replace('學科領域：','').replace('教學語言為','').replace('主要任教科目為','')
 }
+const expanded = new Set()
+function money(points){
+  return 'MOP '+(points*94).toLocaleString('en-US')
+}
+function reference(label,url){
+  const a=node('a',label+' ↗')
+  a.href=url
+  a.target='_blank'
+  a.rel='noopener'
+  return a
+}
+function analysisPanel(id,j,profile){
+  const panel=node('details','')
+  const summary=node('summary','')
+  summary.append(node('b',j.points?money(j.points)+'／月':profile?.salary||'薪俸待核'))
+  if(j.seats) summary.append(node('span',j.seats+' 名額'))
+  if(profile) summary.append(node('span',profile.level))
+  summary.append(node('strong','報考難度與歷年數據'))
+  panel.append(summary)
+  const box=node('div','','report')
+  function field(title,text){
+    box.append(node('h4',title),node('div',text))
+  }
+  if(j.points || j.training){
+    const pay=[]
+    if(j.training) pay.push('受訓 '+j.training+' 點 · '+money(j.training))
+    if(j.points) pay.push('入職 '+j.points+' 點 · '+money(j.points))
+    field('每月基本薪俸',pay.join('\n'))
+    const basis=node('p','按每點 94 澳門元換算，未計津貼、扣款及原薪例外。')
+    basis.append(reference('換算依據','https://www.fsm.gov.mo/esfsm/Media/Default/ApplyForm/brouchure2025.pdf#page=2'))
+    box.append(basis)
+  }
+  if(profile) field('報考門檻',profile.entry)
+  field('考核與難點',profile?.exam || j.exams.join('、') || '考核方式請核對公報。')
+  if(profile){
+    box.append(node('h4','歷屆與相關開考'))
+    for(const [year,desc,total,url] of profile.history){
+      const item=node('div','','record')
+      item.append(url?reference(year,url):node('span',year),node('span',desc),node('b',total))
+      box.append(item)
+    }
+    box.append(node('p',profile.note))
+    if(profile.ref) box.append(reference(...profile.ref))
+  }else{
+    box.append(node('p','本次僅列公報自動識別的資料，報考人數及歷年資料待核。'))
+  }
+  box.append(node('p','僅列部分條件，另須核對居民身份、任職資格及公報所列其他限制。'))
+  panel.append(box)
+  panel.open=expanded.has(id)
+  panel.ontoggle=()=>{
+    if(!panel.isConnected) return
+    if(panel.open) expanded.add(id)
+    else expanded.delete(id)
+  }
+  return panel
+}
 function render(){
   const today = new Date(Date.now()+28800000).toISOString().slice(0,10)
   const list = $('#list')
   list.replaceChildren()
   const query = $('input').value.trim().toLowerCase()
-  for(const [id,j] of jobs){
+  const key = ['day','points','seats'][$('#sort').selectedIndex]
+  const ordered=key==='day'?jobs:[...jobs].sort((a,b)=>(b[1][key]??-1)-(a[1][key]??-1))
+  for(const [id,j] of ordered){
     const category = /保安|警察|海關|懲教|消防/.test(j.org)?1:j.org.includes('教育')?2:3
     const [label,cls,when] = status(j.dates,today)
     const name = title(id,j.desc)
@@ -49,7 +107,7 @@ function render(){
       localStorage.setItem('saved',JSON.stringify([...saved]))
       render()
     }
-    row.append(info,state,source,star)
+    row.append(info,state,source,star,analysisPanel(id,j,profiles[id]))
     list.append(row)
   }
   $('#count').textContent='（'+list.childElementCount+'）'
@@ -77,6 +135,6 @@ tabs.forEach((button,i)=>button.onclick=()=>{
   tabs.forEach((b,k)=>b.setAttribute('aria-pressed',k===i))
   render()
 })
-$('input').oninput=$('select').onchange=()=>{if(jobs) render()}
+$('#sort').onchange=$('input').oninput=$('select').onchange=()=>{if(jobs) render()}
 load()
 setInterval(load, 15*60*1000)

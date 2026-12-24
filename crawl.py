@@ -18,6 +18,9 @@ NUM = '零一二三四五六七八九'
 
 
 def number(s):
+    if '百' in s:
+        a, b = s.split('百')
+        return NUM.index(a)*100 + (number(b.lstrip('零')) if b else 0)
     if '十' in s:
         a, b = s.split('十')
         return (NUM.index(a) if a else 1)*10 + (NUM.index(b) if b else 0)
@@ -37,17 +40,46 @@ def period(text):
     return [start.isoformat(), end.isoformat()]
 
 
-def detail(html, anchor):
+def paragraphs(html, anchor):
     doc = BeautifulSoup(html, 'html.parser')
     head = doc.find('a', attrs={'name': anchor})
     if not head:
-        return None
+        return []
+    lines = []
     for tag in head.find_all_next(['p','a']):
         if tag.name == 'a' and tag.has_attr('name'):
             break
-        if tag.name == 'p' and '期限為' in tag.text:
-            return period(tag.text)
-    return None
+        if tag.name == 'p':
+            lines.append(re.sub(r'\s+', '', tag.get_text()))
+    return lines
+
+
+def detail(html, anchor):
+    lines = paragraphs(html, anchor)
+    dates = next((period(t) for t in lines if '期限為' in t), None)
+    pay = set()
+    training = set()
+    for t in lines:
+        if '薪俸' not in t:
+            continue
+        points = re.findall(r'(?<!\d)(\d{3,4})點', t)
+        if '第一職階' in t and '薪俸點' in t:
+            pay.update(map(int, points))
+        elif re.search('學員|實習', t) and '原薪俸' not in t[:20]:
+            training.update(map(int, points))
+    body = '\n'.join(lines)
+    group = re.search(r'合共名額為([一二三四五六七八九十百零]+)名',body)
+    exams = [x for x in ('體格檢查','體格檢驗','體能測試','知識考試','常識測試','心理評估','心理技術測試','試教','甄選面試','履歷分析') if x in body]
+    return dict(dates=dates, points=next(iter(pay)) if len(pay)==1 else None,
+                training=next(iter(training)) if len(training)==1 else None,
+                seats=number(group[1]) if group else None, exams=exams)
+
+
+def add_seats(job):
+    match = re.search(r'([一二三四五六七八九十百零兩]+|\d+)缺',job['desc'])
+    if match and not job['seats']:
+        n = match[1].replace('兩','二')
+        job['seats'] = int(n) if n.isdecimal() else number(n)
 
 
 def listings(html):
@@ -95,7 +127,8 @@ def main():
         time.sleep(11)
         r = requests.get(job['url'],timeout=45)
         r.raise_for_status()
-        job['dates'] = detail(r.content.decode('cp950',errors='replace'),r.url.partition('#')[2])
+        job.update(detail(r.content.decode('cp950',errors='replace'),r.url.partition('#')[2]))
+        add_seats(job)
         print('新增或修訂', key, job)
         jobs[key] = job
     save(jobs,datetime.now(TZ))
