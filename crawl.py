@@ -57,7 +57,7 @@ def listings(html):
         key = a['href'].split('/')[-1]
         day = date.fromisoformat(a.find_parent('tr').get_text(strip=True)[-10:].replace('/','-'))
         desc = a.parent.get_text(strip=True).removeprefix(a.text).lstrip(', ')
-        if re.search('更改|名單|分配任用|更正|取消|評核結果|延期',desc):
+        if re.search('更改|名單|分配任用|更正|取消|評核結果|延期|典試委員會成員|合格學員.*具體安排',desc):
             continue
         rows[key] = dict(org=a.text.strip(), desc=desc, day=day.isoformat(), url=HOST+a['href'])
     if not rows:
@@ -103,3 +103,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+
