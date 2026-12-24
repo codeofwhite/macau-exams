@@ -1,0 +1,105 @@
+from datetime import datetime, date, timezone, timedelta
+from pathlib import Path
+import json
+import re
+import time
+import xml.etree.ElementTree as ET
+from email.utils import format_datetime
+
+import requests
+from bs4 import BeautifulSoup
+
+HOST = 'https://www.bo.dsaj.gov.mo'
+INDEX = HOST + '/cn/news/list/b/?d=11'
+SITE = 'https://codeofwhite.github.io/macau-exams/'
+DATA = Path('site/jobs.json')
+TZ = timezone(timedelta(hours=8))
+NUM = '零一二三四五六七八九'
+
+
+def number(s):
+    if '十' in s:
+        a, b = s.split('十')
+        return (NUM.index(a) if a else 1)*10 + (NUM.index(b) if b else 0)
+    return int(''.join(str(NUM.index(c)) for c in s))
+
+
+def period(text):
+    n = f'([{NUM}十]+)'
+    m = re.search(r'報[考名]期限為[^。；]{0,110}?即' + n+'年'+n+'月'+n+'日至(?:'+n+'年)?(?:'+n+'月)?'+n+'日', re.sub(r'\s+', '', text))
+    if not m:
+        return None
+    y, mon, d, y2, mon2, d2 = m.groups()
+    start = date(number(y), number(mon), number(d))
+    end = date(number(y2 or y), number(mon2 or mon), number(d2))
+    if end < start:
+        raise ValueError(text)
+    return [start.isoformat(), end.isoformat()]
+
+
+def detail(html, anchor):
+    doc = BeautifulSoup(html, 'html.parser')
+    head = doc.find('a', attrs={'name': anchor})
+    if not head:
+        return None
+    for tag in head.find_all_next(['p','a']):
+        if tag.name == 'a' and tag.has_attr('name'):
+            break
+        if tag.name == 'p' and '期限為' in tag.text:
+            return period(tag.text)
+    return None
+
+
+def listings(html):
+    doc = BeautifulSoup(html,'html.parser')
+    rows = {}
+    for a in doc.select('td > a[href^="/cn/bo/b/link/"]'):
+        key = a['href'].split('/')[-1]
+        day = date.fromisoformat(a.find_parent('tr').get_text(strip=True)[-10:].replace('/','-'))
+        desc = a.parent.get_text(strip=True).removeprefix(a.text).lstrip(', ')
+        if re.search('更改|名單|分配任用|更正|取消|評核結果|延期',desc):
+            continue
+        rows[key] = dict(org=a.text.strip(), desc=desc, day=day.isoformat(), url=HOST+a['href'])
+    if not rows:
+        raise ValueError('入職開考列表為空，請檢查公報網頁結構')
+    return rows
+
+
+def save(jobs, now):
+    ordered = sorted(jobs.values(), key=lambda x:x['day'], reverse=True)
+    rss = ET.Element('rss', version='2.0')
+    channel = ET.SubElement(rss,'channel')
+    for k,v in dict(title='澳門公職開考',link=SITE,description='澳門特區公報 · 入職開考').items():
+        ET.SubElement(channel,k).text=v
+    for job in ordered[:50]:
+        item = ET.SubElement(channel,'item')
+        for k,v in dict(title=job['org']+'｜'+job['desc'],link=job['url'],guid=job['url'],
+                        pubDate=format_datetime(datetime.fromisoformat(job['day']).replace(tzinfo=TZ))).items():
+            ET.SubElement(item,k).text=v
+    ET.ElementTree(rss).write('site/feed.xml',encoding='utf-8',xml_declaration=True)
+    DATA.write_text(json.dumps(dict(updated=now.isoformat(timespec='minutes'),jobs=jobs),ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+
+
+def main():
+    jobs = json.loads(DATA.read_text(encoding='utf8'))['jobs']
+    r = requests.get(INDEX,timeout=45)
+    r.raise_for_status()
+    rows = listings(r.content)
+    if max(j['day'] for j in rows.values()) < max(j['day'] for j in jobs.values()):
+        raise ValueError('公報列表日期倒退')
+    for key, job in rows.items():
+        if (date.today()-date.fromisoformat(job['day'])).days > 120:
+            continue
+        if key in jobs and jobs[key]['desc'] == job['desc']:
+            continue
+        time.sleep(11)
+        r = requests.get(job['url'],timeout=45)
+        r.raise_for_status()
+        job['dates'] = detail(r.content.decode('cp950',errors='replace'),r.url.partition('#')[2])
+        print('新增或修訂', key, job)
+        jobs[key] = job
+    save(jobs,datetime.now(TZ))
+
+
+if __name__ == '__main__':
+    main()
